@@ -1,0 +1,5 @@
+streamlit==1.69.0
+pyecharts==2.1.0
+requests==2.34.2
+beautifulsoup4==4.15.0
+jieba==0.42.1
