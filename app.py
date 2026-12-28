@@ -15,6 +15,7 @@ from pyecharts import options as opts
 st.set_page_config(page_title="交互式文本分析", layout="wide")
 
 DEFAULT_URL = "https://www.chinanews.com.cn/cj/2026/12-24/10753853.shtml"
+FALLBACK_URL = "https://www.gutenberg.org/files/11/11-0.txt"
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -179,7 +180,19 @@ if start or "counter" not in st.session_state:
         st.session_state["raw_text"] = raw_text
         st.session_state["url"] = url
     except Exception as e:
-        st.error(f"抓取或分析失败：{e}")
+        if url == DEFAULT_URL:
+            # 云端服务器可能无法访问国内站点，自动切换到公开示例文本
+            try:
+                with st.spinner("默认链接不可用，正在切换公开示例文本..."):
+                    raw_text, counter = fetch_and_count(FALLBACK_URL)
+                st.session_state["counter"] = counter
+                st.session_state["raw_text"] = raw_text
+                st.session_state["url"] = FALLBACK_URL
+                st.info(f"默认链接抓取失败（{e}），已自动切换示例文本；也可输入其他文章 URL 重试。")
+            except Exception as e2:
+                st.error(f"抓取失败：{e}；备用链接也失败：{e2}")
+        else:
+            st.error(f"抓取或分析失败：{e}")
 
 if "counter" in st.session_state:
     counter = st.session_state["counter"]
